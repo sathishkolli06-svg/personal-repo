@@ -109,19 +109,18 @@ canvas{flex:none}
 :root{--s:min(82vw,42vh);--s:min(82vw,42svh);--c:48%}
 #h1{top:calc(var(--c) - var(--s)/2 - 7vh);top:calc(var(--c) - var(--s)/2 - 7svh)}
 #name{top:calc(var(--c) + var(--s)/2 + 1.5vh);top:calc(var(--c) + var(--s)/2 + 1.5svh);font-size:min(9vw,4.5vh);font-size:min(9vw,4.5svh);line-height:1.3}
-#h2{top:calc(var(--c) + var(--s)/2 + 17vh);top:calc(var(--c) + var(--s)/2 + 17svh)}
+#h2{top:calc(var(--c) + var(--s)/2 + 7vh);top:calc(var(--c) + var(--s)/2 + 7svh)}
 #h1,#h2{font-size:min(15vw,8vh);font-size:min(15vw,8svh);line-height:1.2}
 body{align-items:flex-start}
 canvas{margin-top:calc(48vh - var(--s)/2);margin-top:calc(48svh - var(--s)/2)}
 :root{--c:48vh;--c:48svh}
 }
-</style><style>.hb{animation-delay:9.5s,10.5s}#name{animation-delay:10.3s,11.5s}</style><style>
+</style><style>.hb{animation-delay:8.5s,9.5s}#name{animation-delay:10.3s,11.5s}</style><style>
 #c{box-shadow:none!important;border-radius:0!important}
 #sky{position:fixed;inset:0;width:100%!important;height:100%!important;margin:0!important;opacity:1!important;box-shadow:none!important;border-radius:0!important;pointer-events:none;z-index:3;transition:none}
 </style></head>
 <body><canvas id="c" width="1200" height="1200"></canvas>
 <div class="hb" id="h1">Happy</div><div class="hb" id="h2">Birthday</div>
-<div class="hb" id="name">Chaswitha</div>
 <style>#fx i{font-style:normal;line-height:1;background:none;box-shadow:none;border-radius:0;color:#e8a0ac;text-shadow:0 0 10px #e8a0ac88;bottom:-30px}</style>
 <div id="fx"></div>
 <script>for(let i=0;i<28;i++){const d=document.createElement("i"),s=10+Math.random()*14;d.textContent="\u2665\uFE0E";d.style.cssText=`left:${Math.random()*100}%;font-size:${s}px;animation-duration:${12+Math.random()*14}s;animation-delay:${-Math.random()*20}s`;document.getElementById("fx").appendChild(d);}</script>
@@ -152,7 +151,7 @@ img.onload=()=>{
   };
   const grey=paint('grayscale(1) contrast(1.15)'),colour=paint('saturate(1.3)');
   let zooming=true,t0=null,parts=null;
-  const FLOAT=3000,JOIN=7000,TW=30,TH=18;
+  const FLOAT=2000,JOIN=7000,TW=30,TH=18;
   const sky=document.getElementById('sky'),k=sky.getContext('2d');
   function setup(){
     const words=WORDS.map(w=>[w[1],Math.random()<.3?'#e9d3a1':'#f4eee6']);
