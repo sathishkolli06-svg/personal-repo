@@ -100,7 +100,22 @@ canvas{flex:none}
 #h2{top:calc(var(--c) + var(--s)/2 + 11vh)}
 .hb{font-size:min(15vw,8vh)}
 }
-</style></head>
+</style><style>
+@font-face{font-family:'MyHappy';src:local('Priestacy'),url('priestacy.ttf'),url('priestacy.otf');font-display:swap}
+@font-face{font-family:'MyName';src:local('Cintarini'),url('cintarini.ttf'),url('cintarini.otf');font-display:swap}
+#h1,#h2{font-family:'MyHappy','Pinyon Script',cursive}
+#name{font-family:'MyName','Pinyon Script',cursive}
+@media (max-aspect-ratio:1/1){
+:root{--s:min(82vw,42vh);--s:min(82vw,42svh);--c:48%}
+#h1{top:calc(var(--c) - var(--s)/2 - 7vh);top:calc(var(--c) - var(--s)/2 - 7svh)}
+#name{top:calc(var(--c) + var(--s)/2 + 1.5vh);top:calc(var(--c) + var(--s)/2 + 1.5svh);font-size:min(9vw,4.5vh);font-size:min(9vw,4.5svh);line-height:1.3}
+#h2{top:calc(var(--c) + var(--s)/2 + 17vh);top:calc(var(--c) + var(--s)/2 + 17svh)}
+#h1,#h2{font-size:min(15vw,8vh);font-size:min(15vw,8svh);line-height:1.2}
+body{align-items:flex-start}
+canvas{margin-top:calc(48vh - var(--s)/2);margin-top:calc(48svh - var(--s)/2)}
+:root{--c:48vh;--c:48svh}
+}
+</style><style>.hb{animation-delay:10s,11s}#name{animation-delay:10.8s,12s}</style></head>
 <body><canvas id="c" width="1200" height="1200"></canvas>
 <div class="hb" id="h1">Happy</div><div class="hb" id="h2">Birthday</div>
 <div class="hb" id="name">Chaswitha</div>
@@ -132,15 +147,34 @@ img.onload=()=>{
     return k;
   };
   const grey=paint('grayscale(1) contrast(1.15)'),colour=paint('saturate(1.3)');
-  let zooming=true,t0=null;
+  let zooming=true,t0=null,parts=null;
+  const FLOAT=3500,JOIN=7000,TW=60,TH=18;
+  function setup(){
+    const sprites=WORDS.map(w=>{const k=document.createElement('canvas'),g=k.getContext('2d');
+      g.font='22px sans-serif';k.width=Math.ceil(g.measureText(w[1]).width)+4;k.height=34;
+      g.font='22px sans-serif';g.fillStyle=Math.random()<.18?'#f0d79c':'#fff';g.textBaseline='middle';g.fillText(w[1],2,17);return k;});
+    parts=[];let i=0;
+    for(let y=0;y<H;y+=TH)for(let px=0;px<W;px+=TW,i++){
+      const show=i%5===0; // only some tiles carry a readable floating word
+      parts.push({x:px,y:y,sx:Math.random()*W,sy:Math.random()*H,
+        d:Math.random()*.4,ph:Math.random()*6.28,w:show?sprites[(i/5|0)%sprites.length]:null});
+    }
+  }
   function intro(now){
     if(!zooming)return;
-    t0=t0||now;let u=Math.min((now-t0)/6500,1);u=u*u*u*(u*(u*6-15)+10);
-    const z=Math.pow(6,1-u),sw=W/z,sh=H/z,f=(z-1)/5;
-    const cx=W/2,cy=H/2-H*.04*f;
-    x.drawImage(grey,(cx-sw/2)*2,(cy-sh/2)*2,sw*2,sh*2,0,0,W,H);
-    if(u>0)c.style.opacity=1;
-    if(u<1)requestAnimationFrame(intro);else zooming=false;
+    if(!parts)setup();
+    t0=t0||now;const t=now-t0,all=Math.min(Math.max((t-FLOAT)/JOIN,0),1);
+    c.style.opacity=1;
+    x.clearRect(0,0,W,H);x.fillStyle='#08070a';x.fillRect(0,0,W,H);
+    for(const q of parts){
+      let u=Math.min(Math.max((all-q.d)/.6,0),1);u=u*u*u*(u*(u*6-15)+10);
+      const drift=(1-u)*30,fx=q.sx+Math.sin(t/900+q.ph)*drift,fy=q.sy+Math.cos(t/1100+q.ph)*drift;
+      const px=fx+(q.x-fx)*u,py=fy+(q.y-fy)*u;
+      if(u>0){x.globalAlpha=u;x.drawImage(grey,q.x*2,q.y*2,TW*2,TH*2,px,py,TW+.6,TH+.6);}
+      if(q.w&&u<1){x.globalAlpha=(1-u)*Math.min(t/1500,1)*.85;x.drawImage(q.w,px,py);}
+    }
+    x.globalAlpha=1;
+    if(all<1)requestAnimationFrame(intro);else{x.drawImage(grey,0,0,W,H);zooming=false;}
   }
   window.startShow=()=>requestAnimationFrame(intro);
   c.addEventListener('dblclick',()=>{if(!zooming){zooming=true;t0=null;requestAnimationFrame(intro);}});
@@ -148,7 +182,7 @@ img.onload=()=>{
   let last=null,n=-1;
   // 3. hover: colour spot + one text
   function move(e){
-    zooming=false;
+    if(zooming)return;
     const r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
     if(!last||Math.hypot(mx-last[0],my-last[1])>90){n=(n+1)%WORDS.length;last=[mx,my];}
     s.globalCompositeOperation='source-over';s.clearRect(0,0,W,H);s.drawImage(colour,0,0,W,H);
