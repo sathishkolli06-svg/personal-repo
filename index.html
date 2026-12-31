@@ -172,7 +172,21 @@ img.src=PHOTO;
 <script>
 document.getElementById('gate').onclick=()=>{
   document.body.classList.add('in');
-  const a=document.getElementById('song');a.currentTime=13;a.play().catch(()=>{});
+  const a=document.getElementById('song'),FADE=10;
+  a.currentTime=13;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC&&location.protocol!=='file:'){
+    // gain node: fades on iPhone too, where audio.volume is ignored
+    const ac=new AC(),g=ac.createGain();
+    ac.createMediaElementSource(a).connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(0.001,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(1,ac.currentTime+FADE);
+    ac.resume();
+  }else{
+    a.volume=0;const t0=performance.now();
+    (function up(){const u=Math.min((performance.now()-t0)/(FADE*1000),1);a.volume=u*u;if(u<1)requestAnimationFrame(up);})();
+  }
+  a.play().catch(()=>{});
   window.startShow();
 };
 </script></body></html>
